@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lovely Ms. Lorelai's Lucky Lair</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --bg-accent: #f7ece4;
+      --card: rgba(255, 252, 249, 0.94);
+      --card-border: #ead9cd;
+      --text: #352724;
+      --muted: #7e6760;
+      --chip-bg: #f6ede6;
+      --chip-border: #e3cec1;
+      --chip-active: #c86d7f;
+      --chip-active-text: #fffaf7;
+      --sage: #5b8770;
+      --sage-bg: #e7f2ec;
+      --amber: #c58940;
+      --amber-bg: #fbf1e2;
+      --plum: #7d5b7a;
+      --plum-bg: #f2eaf1;
+      --rose: #c86d7f;
+      --rose-bg: #fae8ec;
+      --shadow: 0 10px 28px rgba(112, 74, 58, 0.07);
+      --rainbow: linear-gradient(90deg, #e78a98, #f2b880, #f5df8c, #99cfa8, #8abce6, #c3a4df);
+    }
+
+    [data-theme="dark"] {
+      --bg: #161114;
+      --bg-accent: #1f171c;
+      --card: rgba(34, 26, 31, 0.96);
+      --card-border: #3d2e36;
+      --text: #f5ece6;
+      --muted: #b7a29c;
+      --chip-bg: #2c2127;
+      --chip-border: #4a3741;
+      --chip-active: #d98296;
+      --chip-active-text: #1b1216;
+      --sage: #84b89c;
+      --sage-bg: #1f3329;
+      --amber: #e2b068;
+      --amber-bg: #36291a;
+      --plum: #c3a1c1;
+      --plum-bg: #322331;
+      --rose: #e391a3;
+      --rose-bg: #3a2229;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle transparent floral background */
+    .floral-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.42;
+    }
+    [data-theme="dark"] .floral-bg { opacity: 0.14; }
+    .floral-bg svg { position: absolute; }
+    .floral-tr { top: -30px; right: -40px; width: 320px; height: 320px; }
+    .floral-bl { bottom: -40px; left: -50px; width: 340px; height: 340px; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: var(--rainbow);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn, input[type="date"], input[type="email"], input[type="password"], input[type="text"].cfg-input {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--chip-border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    input[type="email"], input[type="password"], input[type="text"].cfg-input {
+      cursor: text;
+      background: var(--bg);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--chip-active);
+      color: var(--chip-active-text);
+      border-color: var(--chip-active);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .wed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--plum-bg);
+      color: var(--plum);
+      border: 1px solid rgba(125,91,122,0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sage-bg);
+      color: var(--sage);
+      border: 1px solid rgba(91,135,112,0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .sync-pill.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(197,137,64,0.3);
+    }
+
+    /* Holistic Score Card */
+    .score-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .score-card { grid-template-columns: 1fr; text-align: center; }
+    }
+    .score-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: conic-gradient(var(--rose) calc(var(--pct, 0) * 1%), var(--chip-bg) 0);
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+    }
+    .score-ring-inner {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-num {
+      font-family: 'Fraunces', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .score-label { font-size: 0.68rem; color: var(--muted); }
+    .score-tier {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--rose);
+    }
+    .facet-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 540px) {
+      .facet-strip { grid-template-columns: repeat(4, 1fr); }
+    }
+    .facet-pill {
+      background: var(--chip-bg);
+      border-radius: 10px;
+      padding: 5px 6px;
+      font-size: 0.68rem;
+      text-align: center;
+    }
+    .facet-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--card-border);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .facet-bar span {
+      display: block;
+      height: 100%;
+      background: var(--rose);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Masonry Columns */
+    .grid {
+      column-count: 2;
+      column-gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid { column-count: 1; }
+    }
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--rose-bg);
+      color: var(--rose);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      margin: 0;
+    }
+    .sub-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip.active {
+      background: var(--chip-active);
+      border-color: var(--chip-active);
+      color: var(--chip-active-text);
+    }
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-pill input { accent-color: var(--chip-active); cursor: pointer; }
+    .inline-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .field-input, textarea {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--chip-border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .field-input:focus, textarea:focus {
+      border-color: var(--rose);
+    }
+    .field-input.num { width: 96px; }
+    .legend {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: var(--bg-accent);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .yay-box {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--bg-accent);
+      border-left: 3px solid var(--rose);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+    .water-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .water-val {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      min-width: 78px;
+    }
+    .water-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--chip-bg);
+      overflow: hidden;
+    }
+    .water-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #7fb8d8, #5b9bd5);
+      transition: width 0.2s ease;
+    }
+
+    /* Reflection */
+    .reflection-card {
+      margin-top: 4px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .reflection-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+    }
+    .reflection-card textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    /* Export bar */
+    .export-bar {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 24, 0.55);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      border-radius: 24px;
+      padding: 22px 24px;
+      border: 1px solid #ead9cd;
+      background: #fdf8f3;
+      color: #352724;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal[data-wins-theme="dark"] {
+      background: #1c1519;
+      color: #f6ede7;
+      border-color: #46353f;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .win-item {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(200, 109, 127, 0.1);
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sql-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: rgba(0,0,0,0.06);
+      padding: 10px 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Inline SVG Florals -->
+  <div class="floral-bg" aria-hidden="true">
+    <svg class="floral-tr" viewBox="0 0 220 220" fill="none">
+      <circle cx="150" cy="70" r="36" fill="#e9a9b5" opacity="0.45"/>
+      <circle cx="122" cy="54" r="24" fill="#f3c7cf" opacity="0.55"/>
+      <circle cx="176" cy="96" r="22" fill="#f4d8c4" opacity="0.55"/>
+      <path d="M120 110 C100 135, 92 165, 96 190" stroke="#7ea28a" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="90" cy="145" rx="22" ry="10" transform="rotate(-25 90 145)" fill="#96b8a0" opacity="0.45"/>
+      <circle cx="150" cy="70" r="10" fill="#f3cb7d" opacity="0.7"/>
+    </svg>
+    <svg class="floral-bl" viewBox="0 0 220 220" fill="none">
+      <circle cx="70" cy="150" r="38" fill="#d8b4e2" opacity="0.38"/>
+      <circle cx="102" cy="168" r="26" fill="#f3c7cf" opacity="0.5"/>
+      <circle cx="48" cy="122" r="22" fill="#f5df8c" opacity="0.4"/>
+      <ellipse cx="118" cy="126" rx="24" ry="11" transform="rotate(28 118 126)" fill="#96b8a0" opacity="0.4"/>
+      <circle cx="70" cy="150" r="11" fill="#e9a9b5" opacity="0.65"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Lovely Ms. Lorelai's Lucky Lair</h1>
+        </div>
+        <div class="header-controls">
+          <input type="date" id="datePicker" />
+          <button class="btn" id="openVaultBtn">🔐 Private Sync</button>
+          <button class="btn" id="themeToggle" title="Switch light / dark mode">🌙 Dark</button>
+          <button class="btn btn-primary" id="openWinsBtn">✨ Daily Wins</button>
+        </div>
+      </div>
+      <div class="meta-row">
+        <div id="wednesdayBanner" class="wed-badge" style="display:none;">
+          💊 Wednesday Reminder: Cabergoline slot active in #5
+        </div>
+        <div id="syncBadge" class="sync-pill warn">🔒 Local-only (tap Private Sync to connect)</div>
+      </div>
+    </header>
+
+    <!-- Holistic Day Rating -->
+    <section class="score-card" aria-label="Holistic Day Rating">
+      <div class="score-ring" id="scoreRing" style="--pct:0;">
+        <div class="score-ring-inner">
+          <span class="score-num" id="scoreNum">0</span>
+          <span class="score-label">/ 100</span>
+        </div>
+      </div>
+      <div>
+        <div class="score-tier" id="scoreTier">Gentle reset mode.</div>
+        <div class="facet-strip" id="facetStrip"></div>
+      </div>
+    </section>
+
+    <!-- 8 Category Masonry Grid -->
+    <main class="grid">
+      <!-- #1 Treat Yo Self -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#1</span>
+            <h2>Treat Yo Self</h2>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Daily Skin-care &amp; Hair</div>
+          <div class="check-row">
+            <label class="check-pill"><input type="checkbox" data-bind="s1_fw_am" /> Skin-care AM</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_fw_pm" /> Skin-care PM</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_hair" /> Hair brush + Streax serum</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_lotion" /> Dragonfruit lotion</label>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Weekend / Monthly Anchors</div>
+          <div class="check-row">
+            <label class="check-pill"><input type="checkbox" data-bind="s1_wash" /> Hair wash</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_nails" /> Nails</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_mask" /> Mask</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s1_extra" /> Extra pamper</label>
+          </div>
+        </div>
+        <div class="yay-box" id="yay1"></div>
+      </article>
+
+      <!-- #2 Stars Hollow -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#2</span>
+            <h2>Stars Hollow</h2>
+          </div>
+        </div>
+        <div class="inline-fields">
+          <label class="sub-label" style="margin:0;">Hours:</label>
+          <input type="number" step="0.25" min="0" max="16" class="field-input num" data-bind="s2_hours" placeholder="7.5" />
+          <label class="check-pill"><input type="checkbox" data-bind="s2_before12" /> In bed before 12 AM</label>
+        </div>
+        <div>
+          <div class="sub-label">Sleep Tier</div>
+          <div class="chips" data-group="s2_tier">
+            <button class="chip" data-val="<6h">&lt;6h</button>
+            <button class="chip" data-val="6–7.5h">6–7.5h</button>
+            <button class="chip" data-val="7.5–8h">7.5–8h</button>
+            <button class="chip" data-val="8h+">8h+</button>
+          </div>
+        </div>
+        <div class="yay-box" id="yay2"></div>
+      </article>
+
+      <!-- #3 Aqua's Lógica -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#3</span>
+            <h2>Aqua's Lógica</h2>
+          </div>
+          <span style="font-size:0.8rem;color:var(--muted);">Goal: 3.0 L</span>
+        </div>
+        <div class="water-row">
+          <span class="water-val" id="waterVal">0.00 L</span>
+          <button class="btn" id="waterMinus">− 0.25L</button>
+          <button class="btn btn-primary" id="waterPlus">+ 0.25L</button>
+          <button class="btn" id="waterReset">Reset</button>
+        </div>
+        <div class="water-bar"><span id="waterBar" style="width:0%"></span></div>
+        <div class="yay-box" id="yay3"></div>
+      </article>
+
+      <!-- #4 விளையாடு உனக்கோசம் -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#4</span>
+            <h2>விளையாடு உனக்கோசம்</h2>
+          </div>
+          <svg width="46" height="32" viewBox="0 0 60 40" fill="none" aria-label="Book and IIML crest">
+            <rect x="6" y="8" width="22" height="26" rx="4" fill="#fae8ec" stroke="#c86d7f" stroke-width="2"/>
+            <rect x="32" y="8" width="22" height="26" rx="4" fill="#e7f2ec" stroke="#5b8770" stroke-width="2"/>
+            <line x1="30" y1="8" x2="30" y2="34" stroke="#7e6760" stroke-width="2"/>
+            <text x="17" y="25" font-size="7" font-weight="700" text-anchor="middle" fill="#c86d7f">SOP</text>
+            <text x="43" y="25" font-size="6.5" font-weight="700" text-anchor="middle" fill="#5b8770">IIML</text>
+          </svg>
+        </div>
+        <div>
+          <div class="sub-label">GRE Prep</div>
+          <div class="chips" data-group="s5_presence">
+            <button class="chip" data-val="Showed up">Showed up</button>
+            <button class="chip" data-val="Partial / Foggy">Partial / Foggy</button>
+            <button class="chip" data-val="Protected (health)">Protected (health)</button>
+            <button class="chip" data-val="Skipped">Skipped</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">SOP / Research Fuel</div>
+          <div class="chips" data-group="s5_sop">
+            <button class="chip" data-val="Read & noted">Read &amp; noted</button>
+            <button class="chip" data-val="Skimmed / saved">Skimmed / saved</button>
+            <button class="chip" data-val="Not today">Not today</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Remarks / 1–2 word SOP Hook</div>
+          <input type="text" class="field-input" style="width:100%;" data-bind="s5_remarks" placeholder="e.g., Connected paper to SOP intro..." />
+        </div>
+        <div class="yay-box" id="yay4"></div>
+      </article>
+
+      <!-- #5 Ms. Lorelai's Medication -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#5</span>
+            <h2>Ms. Lorelai's Medication</h2>
+          </div>
+        </div>
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" data-bind="s7_am" /> AM dose</label>
+          <label class="check-pill"><input type="checkbox" data-bind="s7_pm" /> PM dose</label>
+          <label class="check-pill" id="cabWrap"><input type="checkbox" data-bind="s7_cab" /> Wed Cabergoline</label>
+        </div>
+        <div class="yay-box" id="yay5"></div>
+      </article>
+
+      <!-- #6 Clean Yo Self -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#6</span>
+            <h2>Clean Yo Self</h2>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Shower &amp; Brushing</div>
+          <div class="chips" data-group="s6_shower" style="margin-bottom:8px;">
+            <button class="chip" data-val="0">0 showers</button>
+            <button class="chip" data-val="1">1 shower</button>
+            <button class="chip" data-val="2">2 showers</button>
+          </div>
+          <div class="check-row">
+            <label class="check-pill"><input type="checkbox" data-bind="s6_brush_am" /> Brush AM</label>
+            <label class="check-pill"><input type="checkbox" data-bind="s6_brush_pm" /> Brush PM</label>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Body Cues Honored</div>
+          <div class="chips" data-group="s6_cues">
+            <button class="chip" data-val="Honored">Honored</button>
+            <button class="chip" data-val="Mostly">Mostly</button>
+            <button class="chip" data-val="Held">Held</button>
+          </div>
+        </div>
+        <div class="yay-box" id="yay6"></div>
+      </article>
+
+      <!-- #7 Self-gain, Weight-loss! Hehe. Dork. -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#7</span>
+            <h2>Self-gain, Weight-loss! Hehe. Dork.</h2>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Movement</div>
+          <div class="chips" data-group="s4_gym">
+            <button class="chip" data-val="Done">Done</button>
+            <button class="chip" data-val="Walk">Walk</button>
+            <button class="chip" data-val="Rest">Rest</button>
+            <button class="chip" data-val="Missed">Missed</button>
+          </div>
+          <div class="legend" style="margin-top:6px;">
+            <strong>Rest</strong> = planned recovery · <strong>Missed</strong> = intended workout skipped
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Focus Tag</div>
+          <div class="chips" data-group="s4_focus">
+            <button class="chip" data-val="Cardio only">Cardio only</button>
+            <button class="chip" data-val="Core + Cardio">Core + Cardio</button>
+            <button class="chip" data-val="Lower + EFX">Lower + EFX</button>
+            <button class="chip" data-val="Just walk">Just walk</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Steps Tier</div>
+          <div class="chips" data-group="s4_steps">
+            <button class="chip" data-val="<4k">&lt;4k</button>
+            <button class="chip" data-val="4–6k">4–6k</button>
+            <button class="chip" data-val="6–8k">6–8k</button>
+            <button class="chip" data-val="8–10k">8–10k</button>
+            <button class="chip" data-val="10k+">10k+</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Calories &amp; Actual Deficit</div>
+          <div class="chips" data-group="s4_cal_status" style="margin-bottom:8px;">
+            <button class="chip" data-val="In deficit">In deficit</button>
+            <button class="chip" data-val="Maintenance">Maintenance</button>
+            <button class="chip" data-val="Over">Over</button>
+          </div>
+          <div class="inline-fields">
+            <input type="number" class="field-input num" data-bind="s4_kcal_intake" placeholder="kcal in" title="Optional kcal intake" />
+            <input type="number" class="field-input num" data-bind="s4_deficit" placeholder="deficit kcal" title="Actual deficit figure (e.g. 550)" />
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Chips / Outside Food Check</div>
+          <div class="chips" data-group="s4_chips">
+            <button class="chip" data-val="None">None</button>
+            <button class="chip" data-val="Mindful">Mindful</button>
+            <button class="chip" data-val="Ordered (overdid)">Ordered (overdid)</button>
+          </div>
+          <div class="chips" data-group="s4_trigger" style="margin-top:6px;">
+            <button class="chip" data-val="Low mood">Low mood</button>
+            <button class="chip" data-val="Study burnout">Study burnout</button>
+            <button class="chip" data-val="Post-migraine">Post-migraine</button>
+            <button class="chip" data-val="Hungry/tired">Hungry/tired</button>
+          </div>
+        </div>
+        <div class="yay-box" id="yay7"></div>
+      </article>
+
+      <!-- #8 Pawnee & Porch -->
+      <article class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="cat-num">#8</span>
+            <h2>Pawnee &amp; Porch</h2>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Reels Drift</div>
+          <div class="chips" data-group="s8_drift">
+            <button class="chip" data-val="Low">Low</button>
+            <button class="chip" data-val="Moderate">Moderate</button>
+            <button class="chip" data-val="Heavy">Heavy</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub-label">Analog Joy</div>
+          <div class="check-row" style="margin-bottom:6px;">
+            <label class="check-pill"><input type="checkbox" data-bind="s8_analog" /> Analog joy (Book / Colouring / Crochet)</label>
+          </div>
+          <input type="text" class="field-input" style="width:100%;" data-bind="s8_analog_remarks" placeholder="Sweet remark: what did you read, colour, or crochet?" />
+        </div>
+        <div>
+          <div class="sub-label">General Productivity</div>
+          <input type="text" class="field-input" style="width:100%;" data-bind="s8_gen_prod" placeholder="e.g., did some chores, made room cozy..." />
+        </div>
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" data-bind="s8_late_scroll" /> Late-night scroll flag</label>
+        </div>
+        <div class="yay-box" id="yay8"></div>
+      </article>
+    </main>
+
+    <!-- Closing Reflection -->
+    <section class="reflection-card">
+      <h2>Closing Note · One-Line Reflection</h2>
+      <textarea data-bind="daily_reflection" placeholder="One honest, gentle line about today..."></textarea>
+    </section>
+
+    <!-- Export Bar -->
+    <section class="export-bar">
+      <div style="font-size:0.82rem;color:var(--muted);" id="saveStatus">Auto-saved locally</div>
+      <div class="header-controls">
+        <button class="btn" id="importJsonBtn">⬆ Import JSON</button>
+        <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+        <button class="btn" id="copyTsvBtn">📋 Copy Row for Excel (TSV)</button>
+        <button class="btn" id="exportCsvBtn">⬇ Export CSV</button>
+        <button class="btn" id="exportJsonBtn">⬇ Export JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Wins Modal -->
+  <div class="modal-backdrop" id="winsModal">
+    <div class="modal" id="winsModalBox" data-wins-theme="light">
+      <div class="modal-head">
+        <h2 style="font-family:'Fraunces',serif;margin:0;">Daily Wins &amp; Lorelai Notes</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="winsThemeToggle">🌙 Dark</button>
+          <button class="btn" id="closeWinsBtn">Close</button>
+        </div>
+      </div>
+      <div id="winsContent"></div>
+    </div>
+  </div>
+
+  <!-- Private Sync / Vault Modal -->
+  <div class="modal-backdrop" id="vaultModal">
+    <div class="modal" id="vaultModalBox" data-wins-theme="light">
+      <div class="modal-head">
+        <h2 style="font-family:'Fraunces',serif;margin:0;">🔐 Private Sync (Supabase)</h2>
+        <button class="btn" id="closeVaultBtn">Close</button>
+      </div>
+      <div class="modal-stack">
+        <div class="legend">
+          Entries stay locked to your account via Row-Level Security. This browser also keeps a local cache + instant JSON export/import.
+        </div>
+        <label class="sub-label">1. Project Config (saved in this browser)</label>
+        <input type="text" class="cfg-input" id="sbUrl" placeholder="https://xxxx.supabase.co" />
+        <input type="text" class="cfg-input" id="sbAnonKey" placeholder="Supabase anon / publishable key" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="saveSbCfgBtn">Save Vault Config</button>
+          <button class="btn" id="syncNowBtn">↻ Sync Now</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--card-border);width:100%;" />
+        <label class="sub-label">2. Your Account Sign-In</label>
+        <input type="email" id="sbEmail" placeholder="your@email.com" />
+        <input type="password" id="sbPassword" placeholder="password (min 6 chars)" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="sbSignInBtn">Sign In</button>
+          <button class="btn" id="sbSignUpBtn">Create Account</button>
+          <button class="btn" id="sbSignOutBtn">Sign Out</button>
+        </div>
+        <div id="sbAuthStatus" style="font-size:0.84rem;color:var(--muted);">Not signed in.</div>
+
+        <hr style="border:none;border-top:1px solid var(--card-border);width:100%;" />
+        <label class="sub-label">3. One-Time Table + RLS SQL (run once in Supabase SQL Editor)</label>
+        <div class="sql-box" id="sqlSnippet">create table if not exists public.lucky_lair_entries (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entry_date text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, entry_date)
+);
+alter table public.lucky_lair_entries enable row level security;
+create policy "owner_all" on public.lucky_lair_entries
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "lucky_lair_entries_v1";
+    const META_KEY = "lucky_lair_meta_v1";
+    const CFG_KEY = "lucky_lair_sb_cfg_v1";
+
+    // Optional: paste your Supabase URL & anon key here once if you want zero-typing on new devices
+    const DEFAULT_SB = { url: "", anonKey: "" };
+
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let meta = JSON.parse(localStorage.getItem(META_KEY) || "{}"); // { [date]: updatedAtMs }
+    let currentDate = new Date().toISOString().slice(0, 10);
+
+    let sbClient = null;
+    let sbUser = null;
+    let syncTimer = null;
+
+    const DEFAULT_DAY = () => ({
+      s1_fw_am: false, s1_fw_pm: false, s1_hair: false, s1_lotion: false,
+      s1_wash: false, s1_nails: false, s1_mask: false, s1_extra: false,
+      s2_hours: "", s2_before12: false, s2_tier: "",
+      s3_water: 0,
+      s4_gym: "", s4_focus: "", s4_steps: "", s4_cal_status: "",
+      s4_kcal_intake: "", s4_deficit: "", s4_chips: "", s4_trigger: "",
+      s5_presence: "", s5_sop: "", s5_remarks: "",
+      s6_shower: "", s6_brush_am: false, s6_brush_pm: false, s6_cues: "",
+      s7_am: false, s7_pm: false, s7_cab: false,
+      s8_drift: "", s8_analog: false, s8_analog_remarks: "", s8_gen_prod: "", s8_late_scroll: false,
+      daily_reflection: ""
+    });
+
+    function getDay(date) {
+      if (!entries[date]) entries[date] = DEFAULT_DAY();
+      return entries[date];
+    }
+
+    function isWednesday(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d).getDay() === 3;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function setSyncBadge(text, warn = false) {
+      const el = document.getElementById("syncBadge");
+      el.textContent = text;
+      el.classList.toggle("warn", warn);
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+      document.getElementById("saveStatus").textContent =
+        "Auto-saved locally · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getSbConfig() {
+      const saved = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      return {
+        url: (saved.url || DEFAULT_SB.url || "").trim(),
+        anonKey: (saved.anonKey || DEFAULT_SB.anonKey || "").trim()
+      };
+    }
+
+    function initSupabase() {
+      const { url, anonKey } = getSbConfig();
+      if (!url || !anonKey || !window.supabase) {
+        sbClient = null;
+        setSyncBadge("🔒 Local-only (tap Private Sync to connect)", true);
+        return;
+      }
+      sbClient = window.supabase.createClient(url, anonKey);
+      sbClient.auth.getSession().then(({ data }) => {
+        sbUser = data?.session?.user || null;
+        updateAuthUi();
+        if (sbUser) pullFromCloud();
+      });
+      sbClient.auth.onAuthStateChange((_event, session) => {
+        sbUser = session?.user || null;
+        updateAuthUi();
+        if (sbUser) pullFromCloud();
+      });
+    }
+
+    function updateAuthUi() {
+      const status = document.getElementById("sbAuthStatus");
+      if (sbUser) {
+        status.textContent = "Signed in as " + sbUser.email;
+        setSyncBadge("☁️ Synced · " + sbUser.email, false);
+      } else {
+        status.textContent = "Not signed in (local cache active).";
+        setSyncBadge("🔒 Vault ready · Sign in to sync", true);
+      }
+    }
+
+    async function pushDateToCloud(dateStr) {
+      if (!sbClient || !sbUser) return;
+      const payload = getDay(dateStr);
+      const updatedAtIso = new Date(meta[dateStr] || Date.now()).toISOString();
+      const { error } = await sbClient
+        .from("lucky_lair_entries")
+        .upsert({
+          user_id: sbUser.id,
+          entry_date: dateStr,
+          data: payload,
+          updated_at: updatedAtIso
+        }, { onConflict: "user_id,entry_date" });
+
+      if (error) {
+        setSyncBadge("⚠️ Sync error (saved locally)", true);
+      } else {
+        setSyncBadge("☁️ Synced · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), false);
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!sbClient || !sbUser) return;
+      setSyncBadge("↻ Pulling cloud logs...", false);
+      const { data, error } = await sbClient
+        .from("lucky_lair_entries")
+        .select("entry_date, data, updated_at");
+
+      if (error) {
+        setSyncBadge("⚠️ Pull failed (using local cache)", true);
+        return;
+      }
+      let changed = false;
+      for (const row of (data || [])) {
+        const remoteMs = new Date(row.updated_at || 0).getTime();
+        const localMs = Number(meta[row.entry_date] || 0);
+        if (!entries[row.entry_date] || remoteMs >= localMs) {
+          entries[row.entry_date] = { ...DEFAULT_DAY(), ...(row.data || {}) };
+          meta[row.entry_date] = remoteMs || Date.now();
+          changed = true;
+        }
+      }
+      if (changed) saveLocal();
+      render();
+      setSyncBadge("☁️ Synced · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), false);
+    }
+
+    function scheduleSync(dateStr) {
+      meta[dateStr] = Date.now();
+      saveLocal();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushDateToCloud(dateStr), 500);
+    }
+
+    function computeScoresAndLines(d, wed) {
+      // #1 Treat Yo Self
+      const daily1 = [d.s1_fw_am, d.s1_fw_pm, d.s1_hair, d.s1_lotion].filter(Boolean).length;
+      const anchor1 = [d.s1_wash, d.s1_nails, d.s1_mask, d.s1_extra].filter(Boolean).length;
+      const p1 = Math.min(100, (daily1 / 4) * 85 + (anchor1 > 0 ? 15 : 0));
+      const y1 = anchor1 > 0 && daily1 >= 3 ? "Angelic Lorelai." :
+                 daily1 === 4 ? "Angelic." :
+                 "Girl, come on. Please. For app's sake.";
+
+      // #2 Stars Hollow
+      const hrs = parseFloat(d.s2_hours);
+      let p2 = 0, y2 = "Hey. Pucker up. Your eyes need you. I am serious.";
+      if (d.s2_tier === "8h+" || hrs > 8) {
+        p2 = 100; y2 = "Girl, we know you love your comforter.";
+      } else if (d.s2_tier === "7.5–8h" || (hrs >= 7.5 && hrs <= 8)) {
+        p2 = d.s2_before12 ? 100 : 88;
+        y2 = "Stars Hollow is super proud of you, Lorelai!!!";
+      } else if (d.s2_tier === "6–7.5h" || (hrs >= 6 && hrs < 7.5)) {
+        p2 = 65; y2 = "Hey. Pucker up. Your eyes need you. I am serious.";
+      } else if (d.s2_tier === "<6h" || (hrs > 0 && hrs < 6)) {
+        p2 = 30; y2 = "Hey. Pucker up. Your eyes need you. I am serious.";
+      }
+
+      // #3 Aqua's Lógica
+      const p3 = Math.min(100, (Number(d.s3_water || 0) / 3.0) * 100);
+      const y3 = d.s3_water >= 3 ? "WE LOVE A HYDRATED QUEEN." :
+                 d.s3_water >= 1.5 ? "DRINK MORE WATER. AQUA. AGUA. THANNI." :
+                 "IT'S NOT THAT HARD TO DRINK WATER, WOMAN.";
+
+      // #4 விளையாடு உனக்கோசம்
+      let p4 = 0;
+      if (d.s5_presence === "Showed up") p4 += 60;
+      else if (d.s5_presence === "Partial / Foggy" || d.s5_presence === "Protected (health)") p4 += 35;
+      if (d.s5_sop === "Read & noted") p4 += 40;
+      else if (d.s5_sop === "Skimmed / saved") p4 += 20;
+      const y4 = (d.s5_presence === "Showed up" && d.s5_sop === "Read & noted") ? "நீயே ஒளி" :
+                 (d.s5_presence === "Partial / Foggy" || d.s5_presence === "Protected (health)" || d.s5_sop === "Skimmed / saved") ? "நீதான் வழி" :
+                 "Only you can show up for yourself. You know your potential. You deserve to win. Please.";
+
+      // #5 Ms. Lorelai's Medication
+      const req = wed ? [d.s7_am, d.s7_pm, d.s7_cab] : [d.s7_am, d.s7_pm];
+      const taken = req.filter(Boolean).length;
+      const p5 = Math.round((taken / req.length) * 100);
+      const y5 = taken === req.length ? "All done, Miss. Gilmore." :
+                 "Oi, with the poodles, already!!!! Please take your meds, Krupa.";
+
+      // #6 Clean Yo Self
+      let p6 = 0;
+      if (d.s6_shower === "1" || d.s6_shower === "2") p6 += 35;
+      if (d.s6_brush_am) p6 += 20;
+      if (d.s6_brush_pm) p6 += 20;
+      if (d.s6_cues === "Honored") p6 += 25;
+      else if (d.s6_cues === "Mostly") p6 += 15;
+      const y6 = (p6 >= 95) ? "Soft Kitty, Warm Kitty, Little Ball of Fur" :
+                 (d.s6_brush_am && d.s6_brush_pm && (d.s6_shower === "1" || d.s6_shower === "2")) ? "Good girl" :
+                 "Bro, come on. Please. Do better.";
+
+      // #7 Self-gain, Weight-loss! Hehe. Dork.
+      let p7 = 0;
+      if (d.s4_gym === "Done") p7 += 40;
+      else if (d.s4_gym === "Walk") p7 += 28;
+      else if (d.s4_gym === "Rest") p7 += 25;
+      if (d.s4_steps === "10k+" || d.s4_steps === "8–10k") p7 += 25;
+      else if (d.s4_steps === "6–8k") p7 += 18;
+      else if (d.s4_steps === "4–6k") p7 += 10;
+      if (d.s4_cal_status === "In deficit") p7 += 25;
+      else if (d.s4_cal_status === "Maintenance") p7 += 15;
+      if (d.s4_chips === "None") p7 += 10;
+      else if (d.s4_chips === "Mindful") p7 += 7;
+      p7 = Math.min(100, p7);
+      const y7 = d.s4_chips === "Ordered (overdid)"
+        ? "Hey, I know it's okay. Don't be hard on yourself. But come on, honey. You can do it."
+        : (d.s4_gym === "Done" && ["6–8k","8–10k","10k+"].includes(d.s4_steps) && d.s4_cal_status === "In deficit")
+          ? "INSANELY PROUD OF YOU."
+          : "It's okay, I know you can do better.";
+
+      // #8 Pawnee & Porch
+      let p8 = 0;
+      if (d.s8_drift === "Low") p8 += 50;
+      else if (d.s8_drift === "Moderate") p8 += 30;
+      if (d.s8_analog) p8 += 25;
+      if (d.s8_gen_prod && d.s8_gen_prod.trim().length > 0) p8 += 15;
+      if (!d.s8_late_scroll && d.s8_drift) p8 += 10;
+      p8 = Math.min(100, p8);
+      const y8 = (d.s8_drift === "Low" && (d.s8_analog || (d.s8_gen_prod && d.s8_gen_prod.trim())) && !d.s8_late_scroll) ? "Lorelai made Ron Swanson proud." :
+                 (d.s8_drift === "Heavy" || d.s8_late_scroll) ? "Why? Why? Why?" :
+                 "Great job toeing the line.";
+
+      const facets = [
+        { k: "#1", v: Math.round(p1), line: y1, name: "Treat Yo Self" },
+        { k: "#2", v: Math.round(p2), line: y2, name: "Stars Hollow" },
+        { k: "#3", v: Math.round(p3), line: y3, name: "Aqua's Lógica" },
+        { k: "#4", v: Math.round(p4), line: y4, name: "விளையாடு உனக்கோசம்" },
+        { k: "#5", v: Math.round(p5), line: y5, name: "Ms. Lorelai's Medication" },
+        { k: "#6", v: Math.round(p6), line: y6, name: "Clean Yo Self" },
+        { k: "#7", v: Math.round(p7), line: y7, name: "Self-gain, Weight-loss! Hehe. Dork." },
+        { k: "#8", v: Math.round(p8), line: y8, name: "Pawnee & Porch" }
+      ];
+      const total = Math.round(facets.reduce((a, b) => a + b.v, 0) / 8);
+      const tier = total >= 85 ? "Main-character radiance." :
+                   total >= 70 ? "Softly unstoppable." :
+                   total >= 50 ? "Still in the story." :
+                   "Gentle reset mode.";
+      return { total, tier, facets };
+    }
+
+    function render() {
+      const d = getDay(currentDate);
+      const wed = isWednesday(currentDate);
+      document.getElementById("datePicker").value = currentDate;
+      document.getElementById("wednesdayBanner").style.display = wed ? "inline-flex" : "none";
+      document.getElementById("cabWrap").style.opacity = wed ? "1" : "0.55";
+
+      document.querySelectorAll("[data-bind]").forEach(el => {
+        const key = el.dataset.bind;
+        if (el.type === "checkbox") el.checked = !!d[key];
+        else el.value = d[key] ?? "";
+      });
+
+      document.querySelectorAll(".chips[data-group]").forEach(group => {
+        const key = group.dataset.group;
+        group.querySelectorAll(".chip").forEach(btn => {
+          btn.classList.toggle("active", d[key] === btn.dataset.val);
+        });
+      });
+
+      const w = Number(d.s3_water || 0);
+      document.getElementById("waterVal").textContent = w.toFixed(2) + " L";
+      document.getElementById("waterBar").style.width = Math.min(100, (w / 3) * 100) + "%";
+
+      const { total, tier, facets } = computeScoresAndLines(d, wed);
+      document.getElementById("scoreNum").textContent = total;
+      document.getElementById("scoreRing").style.setProperty("--pct", total);
+      document.getElementById("scoreTier").textContent = tier;
+
+      facets.forEach((f, idx) => {
+        document.getElementById("yay" + (idx + 1)).textContent = f.line;
+      });
+
+      document.getElementById("facetStrip").innerHTML = facets.map(f =>
+        `<div class="facet-pill"><div>${f.k} · ${f.v}%</div><div class="facet-bar"><span style="width:${f.v}%"></span></div></div>`
+      ).join("");
+    }
+
+    // Bind inputs
+    document.querySelectorAll("[data-bind]").forEach(el => {
+      const handler = () => {
+        const d = getDay(currentDate);
+        d[el.dataset.bind] = el.type === "checkbox" ? el.checked : el.value;
+        scheduleSync(currentDate);
+        render();
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+
+    // Bind chips
+    document.querySelectorAll(".chips[data-group]").forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = getDay(currentDate);
+          d[key] = d[key] === btn.dataset.val ? "" : btn.dataset.val;
+          scheduleSync(currentDate);
+          render();
+        });
+      });
+    });
+
+    // Water buttons
+    document.getElementById("waterPlus").onclick = () => {
+      const d = getDay(currentDate);
+      d.s3_water = Math.round((Number(d.s3_water || 0) + 0.25) * 100) / 100;
+      scheduleSync(currentDate); render();
+    };
+    document.getElementById("waterMinus").onclick = () => {
+      const d = getDay(currentDate);
+      d.s3_water = Math.max(0, Math.round((Number(d.s3_water || 0) - 0.25) * 100) / 100);
+      scheduleSync(currentDate); render();
+    };
+    document.getElementById("waterReset").onclick = () => {
+      getDay(currentDate).s3_water = 0;
+      scheduleSync(currentDate); render();
+    };
+
+    // Date switcher
+    document.getElementById("datePicker").addEventListener("change", e => {
+      if (e.target.value) {
+        currentDate = e.target.value;
+        render();
+      }
+    });
+
+    // Theme toggle
+    document.getElementById("themeToggle").onclick = () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("themeToggle").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    };
+
+    // Wins modal
+    const winsModal = document.getElementById("winsModal");
+    const winsModalBox = document.getElementById("winsModalBox");
+    document.getElementById("openWinsBtn").onclick = () => {
+      const d = getDay(currentDate);
+      const { total, tier, facets } = computeScoresAndLines(d, isWednesday(currentDate));
+      document.getElementById("winsContent").innerHTML =
+        `<p><strong>${currentDate}</strong> — Holistic Score: <strong>${total}/100</strong> · <em>${tier}</em></p>` +
+        facets.map(f => `<div class="win-item"><strong>${f.k} ${f.name} (${f.v}%)</strong><br/><em>${f.line}</em></div>`).join("") +
+        (d.s8_analog_remarks ? `<div class="win-item"><strong>Analog Joy Note:</strong><br/>${d.s8_analog_remarks}</div>` : "") +
+        (d.s8_gen_prod ? `<div class="win-item"><strong>General Productivity:</strong><br/>${d.s8_gen_prod}</div>` : "") +
+        (d.daily_reflection ? `<div class="win-item"><strong>Closing Note:</strong><br/>${d.daily_reflection}</div>` : "");
+      winsModal.classList.add("open");
+    };
+    document.getElementById("closeWinsBtn").onclick = () => winsModal.classList.remove("open");
+    document.getElementById("winsThemeToggle").onclick = () => {
+      const next = winsModalBox.getAttribute("data-wins-theme") === "dark" ? "light" : "dark";
+      winsModalBox.setAttribute("data-wins-theme", next);
+      document.getElementById("winsThemeToggle").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    };
+
+    // Vault modal
+    const vaultModal = document.getElementById("vaultModal");
+    document.getElementById("openVaultBtn").onclick = () => {
+      const cfg = getSbConfig();
+      document.getElementById("sbUrl").value = cfg.url;
+      document.getElementById("sbAnonKey").value = cfg.anonKey;
+      vaultModal.classList.add("open");
+    };
+    document.getElementById("closeVaultBtn").onclick = () => vaultModal.classList.remove("open");
+
+    document.getElementById("saveSbCfgBtn").onclick = () => {
+      localStorage.setItem(CFG_KEY, JSON.stringify({
+        url: document.getElementById("sbUrl").value.trim(),
+        anonKey: document.getElementById("sbAnonKey").value.trim()
+      }));
+      initSupabase();
+      showToast("Vault config saved!");
+    };
+
+    document.getElementById("syncNowBtn").onclick = async () => {
+      if (!sbClient || !sbUser) return showToast("Sign in first!");
+      await pullFromCloud();
+      for (const dt of Object.keys(entries)) await pushDateToCloud(dt);
+      showToast("Cloud sync complete!");
+    };
+
+    document.getElementById("sbSignInBtn").onclick = async () => {
+      if (!sbClient) return showToast("Save Vault Config first!");
+      const email = document.getElementById("sbEmail").value.trim();
+      const password = document.getElementById("sbPassword").value;
+      const { error } = await sbClient.auth.signInWithPassword({ email, password });
+      showToast(error ? error.message : "Signed in!");
+    };
+
+    document.getElementById("sbSignUpBtn").onclick = async () => {
+      if (!sbClient) return showToast("Save Vault Config first!");
+      const email = document.getElementById("sbEmail").value.trim();
+      const password = document.getElementById("sbPassword").value;
+      const { error } = await sbClient.auth.signUp({ email, password });
+      showToast(error ? error.message : "Account created! Check email if required.");
+    };
+
+    document.getElementById("sbSignOutBtn").onclick = async () => {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      showToast("Signed out.");
+    };
+
+    // Import JSON (merges safely by date)
+    document.getElementById("importJsonBtn").onclick = () => document.getElementById("importJsonInput").click();
+    document.getElementById("importJsonInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
+        let count = 0;
+        for (const [dt, dayObj] of Object.entries(parsed)) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && dayObj && typeof dayObj === "object") {
+            entries[dt] = { ...DEFAULT_DAY(), ...dayObj };
+            meta[dt] = Date.now();
+            count++;
+          }
+        }
+        saveLocal();
+        render();
+        if (sbClient && sbUser) {
+          for (const dt of Object.keys(parsed)) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) await pushDateToCloud(dt);
+          }
+        }
+        showToast(`Imported ${count} day(s)!`);
+      } catch {
+        showToast("Could not read JSON backup.");
+      }
+      e.target.value = "";
+    });
+
+    // Exports
+    const COLS = [
+      "date","holistic_score","holistic_tier","treat_yo_self_daily","treat_yo_self_anchors",
+      "sleep_hours","sleep_tier","before_12am","hydration_l",
+      "gre_prep","sop_fuel","sop_remarks",
+      "meds_am","meds_pm","meds_cabergoline",
+      "shower_count","brush_am","brush_pm","body_cues",
+      "gym_status","gym_focus","steps_tier","calorie_status","kcal_intake","deficit_kcal",
+      "chips_check","chips_trigger",
+      "reels_drift","analog_joy","analog_joy_remarks","general_productivity","late_night_scroll","daily_reflection"
+    ];
+
+    function buildRow(dateStr) {
+      const d = getDay(dateStr);
+      const wed = isWednesday(dateStr);
+      const { total, tier } = computeScoresAndLines(d, wed);
+      const daily1 = [d.s1_fw_am && "SC_AM", d.s1_fw_pm && "SC_PM", d.s1_hair && "Hair+Serum", d.s1_lotion && "Lotion"].filter(Boolean).join("|");
+      const anchor1 = [d.s1_wash && "Wash", d.s1_nails && "Nails", d.s1_mask && "Mask", d.s1_extra && "Extra"].filter(Boolean).join("|");
+      return [
+        dateStr, total, tier, daily1, anchor1,
+        d.s2_hours, d.s2_tier, d.s2_before12, d.s3_water,
+        d.s5_presence, d.s5_sop, d.s5_remarks,
+        d.s7_am, d.s7_pm, d.s7_cab,
+        d.s6_shower, d.s6_brush_am, d.s6_brush_pm, d.s6_cues,
+        d.s4_gym, d.s4_focus, d.s4_steps, d.s4_cal_status, d.s4_kcal_intake, d.s4_deficit,
+        d.s4_chips, d.s4_trigger,
+        d.s8_drift, d.s8_analog, d.s8_analog_remarks, d.s8_gen_prod, d.s8_late_scroll, d.daily_reflection
+      ];
+    }
+
+    function download(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    document.getElementById("copyTsvBtn").onclick = () => {
+      const tsv = buildRow(currentDate).map(v => String(v ?? "").replace(/\t|\n/g, " ")).join("\t");
+      navigator.clipboard.writeText(tsv).then(() => showToast("Row copied for Excel!"));
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const dates = Object.keys(entries).sort();
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [COLS.join(","), ...dates.map(dt => buildRow(dt).map(esc).join(","))].join("\n");
+      download("lucky-lair-export.csv", csv, "text/csv;charset=utf-8");
+      showToast("CSV downloaded!");
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      download("lucky-lair-backup.json", JSON.stringify(entries, null, 2), "application/json");
+      showToast("JSON backup downloaded!");
+    };
+
+    initSupabase();
+    render();
+  </script>
+</body>
+</html>
